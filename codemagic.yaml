@@ -33,9 +33,9 @@ workflows:
         script: xcode-project use-profiles
       - name: Increment build number
         script: |
-          cd $CM_BUILD_DIR/ios/App
-          LATEST_BUILD_NUMBER=$(app-store-connect get-latest-build-number "$BUNDLE_ID" || echo 0)
-          agvtool new-version -all $(($LATEST_BUILD_NUMBER + 1))
+          # Número do próprio Codemagic: sempre cresce, então a Apple nunca recebe um repetido.
+          sed -i '' -E "s/CURRENT_PROJECT_VERSION = [^;]+;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/g" "$XCODE_PROJECT/project.pbxproj"
+          echo "Compilação $BUILD_NUMBER"
       - name: Build ipa for distribution
         script: |
           xcode-project build-ipa \
